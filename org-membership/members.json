@@ -14,9 +14,9 @@
       "email": "Cody.Robillard@ssc-spc.gc.ca",
       "role": "direct_member",
       "status": "active",
-      "last_org_activity_at": "2026-11-30T20:08:44Z",
+      "last_org_activity_at": "2026-12-01T20:17:32Z",
       "last_org_activity_event": "PullRequestReviewEvent",
-      "last_org_activity_repo": "dto-btn/ssc-assistant"
+      "last_org_activity_repo": "dto-btn/canchat-v2"
     },
     {
       "username": "davidsimard2",
@@ -32,9 +32,9 @@
       "email": "guillaume.turcotte2@ssc-spc.gc.ca",
       "role": "direct_member",
       "status": "active",
-      "last_org_activity_at": "2026-12-01T14:50:30Z",
-      "last_org_activity_event": "PullRequestEvent",
-      "last_org_activity_repo": "dto-btn/ssc-assistant"
+      "last_org_activity_at": "2026-12-01T18:49:08Z",
+      "last_org_activity_event": "DeleteEvent",
+      "last_org_activity_repo": "dto-btn/.github"
     },
     {
       "username": "jeneerthan",
@@ -68,9 +68,9 @@
       "email": "john.bain@ssc-spc.gc.ca",
       "role": "direct_member",
       "status": "active",
-      "last_org_activity_at": "2026-11-26T17:48:01Z",
-      "last_org_activity_event": "DeleteEvent",
-      "last_org_activity_repo": "dto-btn/.github"
+      "last_org_activity_at": "2026-12-02T00:19:24Z",
+      "last_org_activity_event": "PullRequestEvent",
+      "last_org_activity_repo": "dto-btn/canchat-labs"
     },
     {
       "username": "LaurenHong04",
@@ -140,9 +140,9 @@
       "email": "Sasha.Vujisic@ssc-spc.gc.ca",
       "role": "direct_member",
       "status": "active",
-      "last_org_activity_at": "2026-11-30T22:00:30Z",
-      "last_org_activity_event": "PullRequestReviewCommentEvent",
-      "last_org_activity_repo": "dto-btn/canchat-v2"
+      "last_org_activity_at": "2026-12-01T23:41:55Z",
+      "last_org_activity_event": "PullRequestReviewEvent",
+      "last_org_activity_repo": "dto-btn/ssc-assistant"
     },
     {
       "username": "YanSSC",
