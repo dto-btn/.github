@@ -83,6 +83,17 @@ jobs:
 
           echo "Repository inventory retrieved."
 
+      - name: Verify OPA policies
+        shell: bash
+        run: |
+          docker run --rm \
+            --network none \
+            -v "$PWD:/project:ro" \
+            -w /project \
+            "openpolicyagent/conftest:${CONFTEST_VERSION}" \
+            verify \
+            --policy policy/
+            
       - name: Validate incoming configuration changes
         if: steps.changes.outputs.changed == 'true'
         shell: bash
