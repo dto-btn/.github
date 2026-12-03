@@ -1,89 +1,3 @@
----
-name: Policy Tests
-
-on:
-  pull_request:
-    branches:
-      - main
-
-permissions:
-  contents: read
-  pull-requests: write
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
-env:
-  CONFTEST_VERSION: v0.71.1@sha256:0e77cdf7c1fcde035f3c579e4aaa6664ee2a8be5777eaa9af9f520cdd02280c0
-
-jobs:
-  policy:
-    name: Setting Validation
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    environment: org-repo-settings
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-
-      - name: Identify incoming configuration changes
-        id: changes
-        shell: bash
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          MERGE_BASE=$(git merge-base "$BASE_SHA" "$HEAD_SHA")
-
-          git diff \
-            --name-only \
-            --diff-filter=ACMR \
-            -z \
-            "$MERGE_BASE" "$HEAD_SHA" \
-            -- 'repo-settings/**/*.json' \
-               'repo-rulesets/**/*.json' \
-            > "$RUNNER_TEMP/changed-files"
-
-          if [[ -s "$RUNNER_TEMP/changed-files" ]]; then
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-            echo "Changed configuration files:"
-            tr '\0' '\n' < "$RUNNER_TEMP/changed-files"
-          else
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-            echo "No configuration changes detected."
-          fi
-
-      - name: Create App token
-        if: steps.changes.outputs.changed == 'true'
-        id: create_token
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
-        with:
-          client-id: ${{ vars.ORG_REPO_MANAGER_ID }}
-          private-key: ${{ secrets.ORG_REPO_MANAGER_KEY }}
-          owner: ${{ github.repository_owner }} # zizmor: ignore[github-app] Organization-wide repository inventory requires this scope
-          permission-metadata: read
-
-      - name: Build GitHub repository inventory
-        if: steps.changes.outputs.changed == 'true'
-        shell: bash
-        env:
-          GH_TOKEN: ${{ steps.create_token.outputs.token }}
-        run: |
-          gh api --paginate --slurp \
-            "installation/repositories?per_page=100" |
-            jq '{
-              inventory: {
-                repositories: [.[].repositories[].name]
-              }
-            }' > "$RUNNER_TEMP/inventory.json"
-
-          echo "Repository inventory retrieved."
-
       - name: Verify OPA policies
         id: verify
         shell: bash
@@ -97,8 +11,8 @@ jobs:
             "openpolicyagent/conftest:${CONFTEST_VERSION}" \
             verify \
             --policy policy/ \
-            --output stdout \
-            2>&1 | tee "$RUNNER_TEMP/opa-verify.log"
+            --no-color \
+            --output stdout
 
       - name: Validate incoming configuration changes
         id: validate
@@ -119,16 +33,23 @@ jobs:
             --policy policy/ \
             --data /inventory.json \
             --all-namespaces \
-            --output stdout \
-            "${FILES[@]}" \
-            2>&1 | tee "$RUNNER_TEMP/opa-validate.log"
+            --no-color \
+            --output json \
+            "${FILES[@]}" |
+            tee "$RUNNER_TEMP/opa-validate.json"
 
       - name: Remove previous Policy Tests PR comments
         if: |
           !cancelled() &&
           github.event.pull_request.head.repo.full_name == github.repository &&
-          (steps.verify.outcome == 'success' ||
-           steps.verify.outcome == 'failure')
+          (
+            steps.validate.outcome == 'success' ||
+            steps.validate.outcome == 'failure' ||
+            (
+              steps.verify.outcome == 'success' &&
+              steps.changes.outputs.changed == 'false'
+            )
+          )
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -161,49 +82,76 @@ jobs:
               "repos/${REPO}/issues/comments/${comment_id}"
           done <<< "$comment_ids"
 
-      - name: Publish Policy Tests failure comment
+      - name: Publish configuration validation failure comment
         if: |
           !cancelled() &&
           github.event.pull_request.head.repo.full_name == github.repository &&
-          (steps.verify.outcome == 'failure' ||
-           steps.validate.outcome == 'failure')
+          steps.validate.outcome == 'failure'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           REPO: ${{ github.repository }}
-          VERIFY_OUTCOME: ${{ steps.verify.outcome }}
-          VALIDATE_OUTCOME: ${{ steps.validate.outcome }}
         run: |
           set -euo pipefail
 
+          REPORT="$RUNNER_TEMP/opa-validate.json"
           COMMENT="$RUNNER_TEMP/opa-comment.md"
 
           {
             echo '<!-- opa-policy-tests -->'
-            echo '## Policy Tests Failed'
-            echo
-            echo 'One or more OPA policy tests failed.'
-            echo 'Please resolve the following issues before merging.'
+            echo '## Configuration Validation Failed'
             echo
 
-            if [[ "$VERIFY_OUTCOME" == "failure" ]]; then
-              echo '### OPA Policy Unit Tests'
-              echo
-              head -c 25000 "$RUNNER_TEMP/opa-verify.log" |
-                sed 's/^/    /'
-              echo
-            fi
+            if jq -e 'type == "array"' "$REPORT" >/dev/null 2>&1; then
 
-            if [[ "$VALIDATE_OUTCOME" == "failure" ]]; then
-              echo '### Configuration Validation'
+              FAILURES=$(jq '
+                [
+                  .[] |
+                  (.failures // [])[],
+                  (.exceptions // [])[]
+                ] | length
+              ' "$REPORT")
+
+              echo "**${FAILURES} policy violation(s) detected.**"
               echo
-              head -c 25000 "$RUNNER_TEMP/opa-validate.log" |
-                sed 's/^/    /'
+              echo 'Please resolve the following issues before merging.'
               echo
+
+              jq -r '
+                group_by(.filename)[] |
+                .[0].filename as $file |
+                [
+                  .[] |
+                  (.failures // [])[],
+                  (.exceptions // [])[]
+                ] as $violations |
+                select(($violations | length) > 0) |
+
+                "---\n\n**<code>\($file | @html)</code>**\n",
+                (
+                  $violations[] |
+                  "- \(.msg | gsub("[\r\n]+"; " ") | @html)"
+                ),
+                ""
+              ' "$REPORT"
+
+              if [[ "$FAILURES" -eq 0 ]]; then
+                echo 'Validation did not complete successfully.'
+                echo 'Review the workflow logs for more information.'
+                echo
+              fi
+
+            else
+
+              echo 'Configuration validation could not be completed.'
+              echo 'Review the workflow logs for more information.'
+              echo
+
             fi
 
             echo '---'
+            echo
             echo "[View workflow run](${GITHUB_SERVER_URL}/${REPO}/actions/runs/${GITHUB_RUN_ID})"
             echo
             echo 'Powered by [OPA / Conftest](https://www.conftest.dev/)'
