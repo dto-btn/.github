@@ -19,13 +19,20 @@ valid_security := {
         "secret_scanning_non_provider_patterns": {"status": "enabled"},
         "secret_scanning_ai_detection": {"status": "enabled"},
         "secret_scanning_delegated_alert_dismissal": {"status": "enabled"},
-        "secret_scanning_push_protection": {"status": "enabled"}
+        "secret_scanning_push_protection": {"status": "enabled"},
+        "secret_scanning_delegated_bypass": {"status": "enabled"},
+        "secret_scanning_delegated_bypass_options": {
+            "reviewers": []
+        }
     }
 }
 
+# Only include features that have a status property
 security_features := object.keys(
     valid_security.security_and_analysis
-)
+) - {"secret_scanning_delegated_bypass_options"}
+
+bypass_violation := "Secret scanning delegated bypass reviewers must be explicitly configured as an empty array. No additional bypass reviewers are permitted."
 
 # Evaluate policies using mocked file metadata
 violations(config) := result if {
@@ -139,11 +146,13 @@ test_missing_security_and_analysis if {
         some feature in security_features
     }
 
-    violations({}) == expected
+    violations({}) == expected | {bypass_violation}
 }
 
 test_empty_security_and_analysis if {
-    count(violations({"security_and_analysis": {}})) == 7
+    count(
+        violations({"security_and_analysis": {}})
+    ) == count(security_features) + 1
 }
 
 # --------------------------------------------------
@@ -152,13 +161,85 @@ test_empty_security_and_analysis if {
 
 test_multiple_disabled_security_features if {
     config := {
-        "security_and_analysis": {
-            feature: {"status": "disabled"} |
-            some feature in security_features
-        }
+        "security_and_analysis": object.union(
+            {
+                feature: {"status": "disabled"} |
+                some feature in security_features
+            },
+            {
+                "secret_scanning_delegated_bypass_options": {
+                    "reviewers": []
+                }
+            }
+        )
     }
 
-    count(violations(config)) == 7
+    count(violations(config)) == count(security_features)
+}
+
+# --------------------------------------------------
+# Secret scanning delegated bypass
+# --------------------------------------------------
+
+# Empty reviewer list must be accepted
+test_empty_bypass_reviewers_allowed if {
+    config := with_feature(
+        "secret_scanning_delegated_bypass_options",
+        {"reviewers": []}
+    )
+
+    violations(config) == set()
+}
+
+# Additional bypass reviewers must be rejected
+test_additional_bypass_reviewers_denied if {
+    config := with_feature(
+        "secret_scanning_delegated_bypass_options",
+        {
+            "reviewers": [
+                {
+                    "reviewer_id": 12345,
+                    "reviewer_type": "TEAM"
+                }
+            ]
+        }
+    )
+
+    violations(config) == {bypass_violation}
+}
+
+# Delegated bypass options must exist
+test_missing_bypass_options if {
+    config := {
+        "security_and_analysis": object.remove(
+            valid_security.security_and_analysis,
+            ["secret_scanning_delegated_bypass_options"]
+        )
+    }
+
+    violations(config) == {bypass_violation}
+}
+
+# Reviewers property must be explicitly defined
+test_missing_bypass_reviewers if {
+    config := with_feature(
+        "secret_scanning_delegated_bypass_options",
+        {}
+    )
+
+    violations(config) == {bypass_violation}
+}
+
+# Reviewers must be an empty array, not another data type
+test_invalid_bypass_reviewers if {
+    every value in [null, false, true, "", {}, 123] {
+        config := with_feature(
+            "secret_scanning_delegated_bypass_options",
+            {"reviewers": value}
+        )
+
+        violations(config) == {bypass_violation}
+    }
 }
 
 # --------------------------------------------------
