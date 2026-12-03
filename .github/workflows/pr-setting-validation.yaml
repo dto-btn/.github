@@ -1,5 +1,5 @@
 ---
-name: OPA Tests
+name: Policy Tests
 
 on:
   pull_request:
@@ -18,7 +18,7 @@ env:
 
 jobs:
   policy:
-    name: Policy Validation
+    name: Setting Validation
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: org-repo-settings
