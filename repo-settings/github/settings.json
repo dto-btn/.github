@@ -12,6 +12,8 @@
   "has_wiki": false,
   "has_pages": false,
   "has_discussions": false,
+  "has_pull_requests": true,
+  "pull_request_creation_policy": "collaborators_only",
   "allow_auto_merge": true,
   "allow_merge_commit": false,
   "allow_rebase_merge": false,
