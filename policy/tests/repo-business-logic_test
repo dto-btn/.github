@@ -1,0 +1,162 @@
+package repo_business_logic
+
+import rego.v1
+
+# --------------------------------------------------
+# Test fixtures
+# --------------------------------------------------
+
+mock_files := {
+    "../repo-settings/ssc-assistant/settings.json": {
+        "name": "ssc-assistant"
+    },
+    "../repo-settings/github/settings.json": {
+        "name": ".github"
+    }
+}
+
+# Mock existing configuration files
+mock_parse_config_file(path) := mock_files[path]
+
+# Mock a filesystem without the required settings file
+mock_missing_config_file(path) := {"name": "unrelated"} if {
+    path == "../repo-settings/unrelated/settings.json"
+}
+
+# Evaluate policies using mocked file metadata
+violations(filename, directory) := result if {
+    result := deny
+        with input as {}
+        with data.conftest.file as {
+            "name": filename,
+            "dir": directory
+        }
+        with parse_config_file as mock_parse_config_file
+}
+
+# --------------------------------------------------
+# Standard repositories
+# --------------------------------------------------
+
+test_ruleset_with_existing_repository_settings if {
+    violations(
+        "default-branch.json",
+        "repo-rulesets/ssc-assistant"
+    ) == set()
+}
+
+test_ruleset_without_repository_settings if {
+    violations(
+        "default-branch.json",
+        "repo-rulesets/missing-repo"
+    ) == {
+        "Repository 'missing-repo' requires configuration file 'repo-settings/missing-repo/settings.json'."
+    }
+}
+
+test_additional_ruleset_with_repository_settings if {
+    violations(
+        "release-branch.json",
+        "repo-rulesets/ssc-assistant"
+    ) == set()
+}
+
+test_additional_ruleset_without_repository_settings if {
+    violations(
+        "release-branch.json",
+        "repo-rulesets/missing-repo"
+    ) == {
+        "Repository 'missing-repo' requires configuration file 'repo-settings/missing-repo/settings.json'."
+    }
+}
+
+# --------------------------------------------------
+# Special .github repository
+# --------------------------------------------------
+
+test_github_repository_name_mapping if {
+    repository_name == ".github"
+        with data.conftest.file as {
+            "name": "default-branch.json",
+            "dir": "repo-rulesets/github"
+        }
+}
+
+test_github_repository_settings_path if {
+    settings_path == "../repo-settings/github/settings.json"
+        with data.conftest.file as {
+            "name": "default-branch.json",
+            "dir": "repo-rulesets/github"
+        }
+}
+
+test_github_ruleset_with_repository_settings if {
+    violations(
+        "default-branch.json",
+        "repo-rulesets/github"
+    ) == set()
+}
+
+test_github_ruleset_without_repository_settings if {
+    deny == {
+        "Repository '.github' requires configuration file 'repo-settings/github/settings.json'."
+    }
+        with input as {}
+        with data.conftest.file as {
+            "name": "default-branch.json",
+            "dir": "repo-rulesets/github"
+        }
+        with parse_config_file as mock_missing_config_file
+}
+
+# --------------------------------------------------
+# Repository naming and paths
+# --------------------------------------------------
+
+test_standard_repository_name if {
+    repository_name == "ssc-assistant"
+        with data.conftest.file as {
+            "name": "default-branch.json",
+            "dir": "repo-rulesets/ssc-assistant"
+        }
+}
+
+test_standard_repository_settings_path if {
+    settings_path == "../repo-settings/ssc-assistant/settings.json"
+        with data.conftest.file as {
+            "name": "default-branch.json",
+            "dir": "repo-rulesets/ssc-assistant"
+        }
+}
+
+# --------------------------------------------------
+# Policy scope
+# --------------------------------------------------
+
+test_ignore_repository_settings_files if {
+    every filename in {
+        "settings.json",
+        "security.json",
+        "codeql.json",
+        "dependabot.json"
+    } {
+        violations(
+            filename,
+            "repo-settings/example-repo"
+        ) == set()
+    }
+}
+
+test_ignore_non_json_ruleset_files if {
+    violations(
+        "README.md",
+        "repo-rulesets/missing-repo"
+    ) == set()
+}
+
+test_ignore_json_outside_repo_rulesets if {
+    violations(
+        "default-branch.json",
+        "other-directory/missing-repo"
+    ) == set()
+}
