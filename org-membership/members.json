@@ -5,16 +5,16 @@
       "email": "andrew.ruan@ssc-spc.gc.ca",
       "role": "direct_member",
       "status": "active",
-      "last_org_activity_at": "2026-11-27T14:03:08Z",
-      "last_org_activity_event": "IssueCommentEvent",
-      "last_org_activity_repo": "dto-btn/enterprise-knowledge-hub"
+      "last_org_activity_at": "2026-12-02T20:05:00Z",
+      "last_org_activity_event": "PullRequestReviewEvent",
+      "last_org_activity_repo": "dto-btn/ssc-assistant"
     },
     {
       "username": "Cody-SSC",
       "email": "Cody.Robillard@ssc-spc.gc.ca",
       "role": "direct_member",
       "status": "active",
-      "last_org_activity_at": "2026-12-01T20:17:32Z",
+      "last_org_activity_at": "2026-12-02T14:23:13Z",
       "last_org_activity_event": "PullRequestReviewEvent",
       "last_org_activity_repo": "dto-btn/canchat-v2"
     },
@@ -32,9 +32,9 @@
       "email": "guillaume.turcotte2@ssc-spc.gc.ca",
       "role": "direct_member",
       "status": "active",
-      "last_org_activity_at": "2026-12-01T18:49:08Z",
-      "last_org_activity_event": "DeleteEvent",
-      "last_org_activity_repo": "dto-btn/.github"
+      "last_org_activity_at": "2026-12-02T19:10:17Z",
+      "last_org_activity_event": "PullRequestEvent",
+      "last_org_activity_repo": "dto-btn/ssc-assistant"
     },
     {
       "username": "jeneerthan",
@@ -68,7 +68,7 @@
       "email": "john.bain@ssc-spc.gc.ca",
       "role": "direct_member",
       "status": "active",
-      "last_org_activity_at": "2026-12-02T00:19:24Z",
+      "last_org_activity_at": "2026-12-02T04:37:20Z",
       "last_org_activity_event": "PullRequestEvent",
       "last_org_activity_repo": "dto-btn/canchat-labs"
     },
@@ -140,9 +140,9 @@
       "email": "Sasha.Vujisic@ssc-spc.gc.ca",
       "role": "direct_member",
       "status": "active",
-      "last_org_activity_at": "2026-12-01T23:41:55Z",
+      "last_org_activity_at": "2026-12-02T23:44:20Z",
       "last_org_activity_event": "PullRequestReviewEvent",
-      "last_org_activity_repo": "dto-btn/ssc-assistant"
+      "last_org_activity_repo": "dto-btn/canchat-v2"
     },
     {
       "username": "YanSSC",
