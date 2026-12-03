@@ -1,7 +1,7 @@
 {
   "security_and_analysis": {
     "advanced_security": {
-      "status": "enabled"
+      "status": "disabled"
     },
     "secret_scanning": {
       "status": "enabled"
