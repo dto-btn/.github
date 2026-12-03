@@ -12,6 +12,13 @@ is_repo_settings if {
 repository_name := name if {
     parts := split(data.conftest.file.dir, "/")
     name := parts[count(parts) - 1]
+    name != "github"
+}
+
+# Special case for the organization .github repository
+repository_name := ".github" if {
+    parts := split(data.conftest.file.dir, "/")
+    parts[count(parts) - 1] == "github"
 }
 
 # Determine whether the repository already exists
