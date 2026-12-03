@@ -20,6 +20,12 @@
     },
     "secret_scanning_push_protection": {
       "status": "enabled"
+    },
+    "secret_scanning_delegated_bypass": {
+      "status": "enabled"
+    },
+    "secret_scanning_delegated_bypass_options": {
+      "reviewers": []
     }
   }
 }
