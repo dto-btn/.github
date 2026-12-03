@@ -1,6 +1,6 @@
 {
   "name": ".github",
-  "auto_init": true,
+  "auto_init": false,
   "private": false,
   "visibility": "public",
   "description": "Shared repo to manage the organization features used here",
