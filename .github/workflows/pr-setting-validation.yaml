@@ -5,6 +5,11 @@ on:
   pull_request:
     branches:
       - main
+    paths:
+      - "repo-settings/**"
+      - "repo-rulesets/**"
+      - "policy/**"
+      - ".github/workflows/pr-setting-validation.yaml"
 
 permissions:
   contents: read
