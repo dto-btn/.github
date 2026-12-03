@@ -34,10 +34,13 @@ violations(config) := result if {
         with data.conftest.file as mock_file
 }
 
-# Override an individual security feature
+# Replace an individual security feature
 with_feature(feature, value) := {
     "security_and_analysis": object.union(
-        valid_security.security_and_analysis,
+        object.remove(
+            valid_security.security_and_analysis,
+            [feature]
+        ),
         {feature: value}
     )
 }
