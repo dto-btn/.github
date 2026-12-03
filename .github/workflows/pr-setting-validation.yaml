@@ -1,3 +1,89 @@
+---
+name: Policy Tests
+
+on:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CONFTEST_VERSION: v0.71.1@sha256:0e77cdf7c1fcde035f3c579e4aaa6664ee2a8be5777eaa9af9f520cdd02280c0
+
+jobs:
+  policy:
+    name: Setting Validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: org-repo-settings
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Identify incoming configuration changes
+        id: changes
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          MERGE_BASE=$(git merge-base "$BASE_SHA" "$HEAD_SHA")
+
+          git diff \
+            --name-only \
+            --diff-filter=ACMR \
+            -z \
+            "$MERGE_BASE" "$HEAD_SHA" \
+            -- 'repo-settings/**/*.json' \
+               'repo-rulesets/**/*.json' \
+            > "$RUNNER_TEMP/changed-files"
+
+          if [[ -s "$RUNNER_TEMP/changed-files" ]]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "Changed configuration files:"
+            tr '\0' '\n' < "$RUNNER_TEMP/changed-files"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No configuration changes detected."
+          fi
+
+      - name: Create App token
+        if: steps.changes.outputs.changed == 'true'
+        id: create_token
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        with:
+          client-id: ${{ vars.ORG_REPO_MANAGER_ID }}
+          private-key: ${{ secrets.ORG_REPO_MANAGER_KEY }}
+          owner: ${{ github.repository_owner }} # zizmor: ignore[github-app] Organization-wide repository inventory requires this scope
+          permission-metadata: read
+
+      - name: Build GitHub repository inventory
+        if: steps.changes.outputs.changed == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ steps.create_token.outputs.token }}
+        run: |
+          gh api --paginate --slurp \
+            "installation/repositories?per_page=100" |
+            jq '{
+              inventory: {
+                repositories: [.[].repositories[].name]
+              }
+            }' > "$RUNNER_TEMP/inventory.json"
+
+          echo "Repository inventory retrieved."
+
       - name: Verify OPA policies
         id: verify
         shell: bash
