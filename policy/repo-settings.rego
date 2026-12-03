@@ -48,10 +48,11 @@ deny contains msg if {
     )
 }
 
-# Repository visibility must be valid
+# Repository visibility must be defined and valid
 deny contains msg if {
     is_repo_settings
-    not input.visibility in {"public", "private", "internal"}
+    visibility := object.get(input, "visibility", null)
+    not visibility in {"public", "private", "internal"}
     msg := "Visibility must be public, private or internal."
 }
 
