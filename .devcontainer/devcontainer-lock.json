@@ -6,6 +6,11 @@
       "integrity": "sha256:41aca434d43373d78b276d3cd89ecdce960e0b618ff0ee59f2ecee0810dbabe9",
       "dependsOn": ["ghcr.io/devcontainers/features/node"]
     },
+    "ghcr.io/devcontainers-extra/features/gh-release:1": {
+      "version": "1.0.26",
+      "resolved": "ghcr.io/devcontainers-extra/features/gh-release@sha256:09be4373c696a6a457dad170233c76934ae250edfda0e126f8617fcb41bdd418",
+      "integrity": "sha256:09be4373c696a6a457dad170233c76934ae250edfda0e126f8617fcb41bdd418"
+    },
     "ghcr.io/devcontainers-extra/features/opa:1": {
       "version": "1.0.6",
       "resolved": "ghcr.io/devcontainers-extra/features/opa@sha256:526cd4cf5547d2a188e9e79907cee62bb8d0732541343e1acd93d0799573f479",
