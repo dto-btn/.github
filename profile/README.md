@@ -11,7 +11,7 @@
 
 ## Repository Health Dashboard
 
-### ![.github](https://github.com/dto-btn/.github)
+### [.github](https://github.com/dto-btn/.github)
 
 ![GitHub stars](https://img.shields.io/github/stars/dto-btn/.github?style=social)
 ![GitHub forks](https://img.shields.io/github/forks/dto-btn/.github?style=social)
