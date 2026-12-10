@@ -18,7 +18,6 @@
 
 ![Last Commit](https://img.shields.io/github/last-commit/dto-btn/.github) ![Pull Requests](https://img.shields.io/github/issues-pr/dto-btn/.github) ![Closed Pull Requests](https://img.shields.io/github/issues-pr-closed/dto-btn/.github) [![Secret Scan](https://github.com/dto-btn/.github/actions/workflows/cron-secret-scan.yaml/badge.svg)](https://github.com/dto-btn/.github/actions/workflows/cron-secret-scan.yaml) [![CodeQL](https://github.com/dto-btn/.github/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/dto-btn/.github/actions/workflows/github-code-scanning/codeql) [![Update Scanning](https://github.com/dto-btn/.github/actions/workflows/cron-renovate-scan.yaml/badge.svg)](https://github.com/dto-btn/.github/actions/workflows/cron-renovate-scan.yaml)
 
-
 ### [canchat-v2](https://github.com/dto-btn/canchat-v2)
 
 ![GitHub stars](https://img.shields.io/github/stars/dto-btn/canchat-v2?style=social)
