@@ -68,7 +68,7 @@
       "email": "john.bain@ssc-spc.gc.ca",
       "role": "direct_member",
       "status": "active",
-      "last_org_activity_at": "2026-12-12T01:16:35Z",
+      "last_org_activity_at": "2026-12-12T13:33:29Z",
       "last_org_activity_event": "PullRequestEvent",
       "last_org_activity_repo": "dto-btn/canchat-labs"
     },
@@ -140,8 +140,8 @@
       "email": "Sasha.Vujisic@ssc-spc.gc.ca",
       "role": "direct_member",
       "status": "active",
-      "last_org_activity_at": "2026-12-11T22:59:45Z",
-      "last_org_activity_event": "PullRequestReviewEvent",
+      "last_org_activity_at": "2026-12-12T00:02:27Z",
+      "last_org_activity_event": "PushEvent",
       "last_org_activity_repo": "dto-btn/canchat-v2"
     },
     {
