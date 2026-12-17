@@ -34,10 +34,15 @@
 
 ### [aips-cluster](https://github.com/dto-btn/aips-cluster)
 
-![GitHub stars](https://img.shields.io/github/stars/dto-btn/aips-cluster?style=social)
-![GitHub forks](https://img.shields.io/github/forks/dto-btn/aips-cluster?style=social)
+![Stars](/../../../../dto-btn/org-reporting/blob/main/profile/badges/aips-cluster/stars.svg)
+![Forks](/../../../../dto-btn/org-reporting/blob/main/profile/badges/aips-cluster/forks.svg)
 
-![Last Commit](https://img.shields.io/github/last-commit/dto-btn/aips-cluster) ![Pull Requests](https://img.shields.io/github/issues-pr/dto-btn/aips-cluster) ![Closed Pull Requests](https://img.shields.io/github/issues-pr-closed/dto-btn/aips-cluster) [![Secret Scan](https://github.com/dto-btn/aips-cluster/actions/workflows/cron-secret-scan.yaml/badge.svg)](https://github.com/dto-btn/aips-cluster/actions/workflows/cron-secret-scan.yaml) [![CodeQL](https://github.com/dto-btn/aips-cluster/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/dto-btn/aips-cluster/actions/workflows/github-code-scanning/codeql) [![Update Scanning](https://github.com/dto-btn/aips-cluster/actions/workflows/cron-renovate-scan.yaml/badge.svg)](https://github.com/dto-btn/aips-cluster/actions/workflows/cron-renovate-scan.yaml)
+![Last Commit](/../../../../dto-btn/org-reporting/blob/main/profile/badges/aips-cluster/last-commit.svg)
+![Pull Requests](/../../../../dto-btn/org-reporting/blob/main/profile/badges/aips-cluster/pull-requests.svg)
+![Closed Pull Requests](/../../../../dto-btn/org-reporting/blob/main/profile/badges/aips-cluster/closed-pull-requests.svg)
+[![Secret Scan](/../../../../dto-btn/org-reporting/blob/main/profile/badges/aips-cluster/secret-scan.svg)](https://github.com/dto-btn/aips-cluster/actions/workflows/cron-secret-scan.yaml)
+[![CodeQL](/../../../../dto-btn/org-reporting/blob/main/profile/badges/aips-cluster/codeql.svg)](https://github.com/dto-btn/aips-cluster/actions/workflows/github-code-scanning/codeql)
+[![Dependency Update Scan](https://github.com/dto-btn/aips-cluster/actions/workflows/cron-renovate-scan.yaml/badge.svg)](https://github.com/dto-btn/aips-cluster/actions/workflows/cron-renovate-scan.yaml)
 
 ### [template-repo](https://github.com/dto-btn/template-repo)
 
