@@ -68,8 +68,8 @@
       "email": "john.bain@ssc-spc.gc.ca",
       "role": "direct_member",
       "status": "active",
-      "last_org_activity_at": "2026-12-17T20:29:46Z",
-      "last_org_activity_event": "PullRequestEvent",
+      "last_org_activity_at": "2026-12-17T20:34:06Z",
+      "last_org_activity_event": "PushEvent",
       "last_org_activity_repo": "dto-btn/canchat-labs"
     },
     {
