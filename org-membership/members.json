@@ -140,8 +140,8 @@
       "email": "Sasha.Vujisic@ssc-spc.gc.ca",
       "role": "direct_member",
       "status": "active",
-      "last_org_activity_at": "2026-12-24T22:17:16Z",
-      "last_org_activity_event": "PullRequestEvent",
+      "last_org_activity_at": "2026-12-30T23:06:49Z",
+      "last_org_activity_event": "PushEvent",
       "last_org_activity_repo": "dto-btn/canchat-v2"
     },
     {
