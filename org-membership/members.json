@@ -104,9 +104,9 @@
       "email": "MichaelChidera.Agonsi@ssc-spc.gc.ca",
       "role": "direct_member",
       "status": "active",
-      "last_org_activity_at": "2026-12-24T17:17:53Z",
-      "last_org_activity_event": "DeleteEvent",
-      "last_org_activity_repo": "dto-btn/canchat-v2"
+      "last_org_activity_at": "2026-12-30T17:30:17Z",
+      "last_org_activity_event": "PushEvent",
+      "last_org_activity_repo": "dto-btn/ssc-assistant"
     },
     {
       "username": "NolanIsaacSmith",
